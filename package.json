@@ -1,0 +1,58 @@
+{
+  "name": "dsh-go-root-shell",
+  "version": "0.2.0",
+  "description": "给 DSH Go 的 AI 一个执行 Android sh 的 root 工具：自动对接已安装的 root 桥，附 KernelSU/Magisk 模块。",
+  "type": "module",
+  "main": "./index.js",
+  "license": "MIT",
+  "author": "Xie-ZJY",
+  "homepage": "https://github.com/Xie-ZJY/dsh-go-root-shell#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Xie-ZJY/dsh-go-root-shell.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Xie-ZJY/dsh-go-root-shell/issues"
+  },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "dsh-bundle",
+    "dsh-go",
+    "deepseek-harness",
+    "root",
+    "shell",
+    "kernelsu",
+    "magisk"
+  ],
+  "exports": {
+    ".": "./index.js",
+    "./icon": "./icon.svg",
+    "./locale/*.json": "./locale/*.json",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "lib",
+    "module",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "README.md",
+    "LICENSE"
+  ],
+  "icon": "./icon.svg",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "pack:module": "python3 scripts/build-module.py"
+  },
+  "engines": {
+    "dsh": ">=0.3.0-rc.1 <0.4.0-0",
+    "node": ">=22.19"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}

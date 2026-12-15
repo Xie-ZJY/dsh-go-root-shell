@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Phone root shell",
+    "description": "Adds the android_root_shell tool so the AI can run Android sh commands as root on the phone. It uses any installed root bridge (the bundled KernelSU/Magisk module, Ascend, dsh-root-bridge, rsu and others), needs no Shizuku, and has no UI."
+  }
+}

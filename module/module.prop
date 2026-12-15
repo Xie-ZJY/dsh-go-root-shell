@@ -1,0 +1,6 @@
+id=dsh-root-shell
+name=DSH Root Shell
+version=1.0.0
+versionCode=1
+author=Xie-ZJY
+description=给 DSH Go 一条只监听 127.0.0.1 的 root sh 通道（端口 47220，token 校验），配合 dsh-go-root-shell 插件使用。

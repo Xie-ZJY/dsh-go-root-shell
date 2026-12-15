@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "手机 Root 终端",
+    "description": "给 AI 增加 android_root_shell 工具，在手机的 Android 侧以 root 执行 sh 命令。自动对接已装的 root 桥（随附 KernelSU/Magisk 模块，也支持 Ascend、dsh-root-bridge、rsu 等），不需要 Shizuku，没有前端界面。"
+  }
+}
