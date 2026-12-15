@@ -1,0 +1,17 @@
+{
+  "name": "dsh-go-root-shell",
+  "version": "1.0.0",
+  "title": {
+    "zh": "手机 Root 终端",
+    "en": "Phone root shell"
+  },
+  "summary": {
+    "zh": "让 AI 在手机的 Android 侧以 root 执行 sh 命令。自动对接已装的 root 桥，并随附 KernelSU / Magisk 模块；不需要 Shizuku，也没有前端界面。",
+    "en": "Lets the AI run Android sh commands as root on the phone. Uses any installed root bridge and ships a KernelSU/Magisk module; no Shizuku and no UI."
+  },
+  "category": "tools",
+  "tags": ["android", "dev"],
+  "keywords": ["Root", "KernelSU", "Magisk", "终端", "shell"],
+  "screenshots": [],
+  "homepage": "https://github.com/Xie-ZJY/dsh-go-root-shell"
+}
