@@ -1,6 +1,6 @@
 {
   "name": "dsh-go-root-shell",
-  "version": "0.2.0",
+  "version": "1.0.0",
   "description": "给 DSH Go 的 AI 一个执行 Android sh 的 root 工具：自动对接已安装的 root 桥，附 KernelSU/Magisk 模块。",
   "type": "module",
   "main": "./index.js",
@@ -54,5 +54,14 @@
     "bundle": {
       "patch": "./cordis.patch.yml"
     }
+  },
+  "dshGo": {
+    "v": 1,
+    "title": {
+      "zh": "手机 Root 终端",
+      "en": "Phone root shell"
+    },
+    "icon": "terminal",
+    "contributes": {}
   }
 }

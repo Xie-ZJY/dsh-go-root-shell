@@ -1,10 +1,11 @@
-// 仓库自检：清单一致、包结构、凭据扫描、模块 zip 与 shell 语法。
+// 仓库自检：清单一致、包结构、凭据扫描、模块脚本。可带 --verbose。
 import { readFileSync, existsSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 
 const root = new URL('..', import.meta.url).pathname.replace(/\/$/, '')
+const verbose = process.argv.includes('--verbose')
 const failures = []
-const ok = (text) => console.log(`ok  ${text}`)
+const ok = (text) => { if (verbose) console.log(`ok  ${text}`) }
 const bad = (text) => { failures.push(text); console.error(`ERR ${text}`) }
 
 const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
@@ -22,6 +23,9 @@ if (!pkg.license) bad('缺少 license')
 if (!pkg.repository?.url?.startsWith('git+https://github.com/')) bad('repository 不是公开仓库地址')
 else ok('repository')
 
+if (!pkg.dshGo || pkg.dshGo.v !== 1) bad('缺少 dshGo 清单')
+else ok('dshGo 清单')
+
 for (const file of ['index.js', 'lib/channel.js', 'icon.svg', 'README.md', 'LICENSE']) {
   if (!existsSync(join(root, file))) bad(`缺少 ${file}`)
 }
@@ -33,7 +37,7 @@ const scan = (dir) => {
     const path = join(dir, entry.name)
     if (entry.isDirectory()) { scan(path); continue }
     if (!/\.(m?js|json|ya?ml|md|sh|prop)$/.test(entry.name)) continue
-    if (entry.name === 'channel.test.js') continue
+    if (entry.name === 'channel.test.js' || entry.name === 'verify.mjs') continue
     const text = readFileSync(path, 'utf8')
     for (const pattern of forbidden) {
       if (pattern.test(text)) bad(`${path.replace(root + '/', '')} 命中凭据/密钥模式 ${pattern}`)
@@ -55,4 +59,4 @@ if (failures.length) {
   console.error(`\n${failures.length} 项失败`)
   process.exit(1)
 }
-console.log('\n全部通过')
+console.log(`自检通过（${pkg.name}@${pkg.version}）`)
