@@ -1,7 +1,8 @@
 // dsh-go-root-shell —— 给 AI 一个执行 Android sh 的 root 工具。
 //
 // 插件自己不提权：它连接手机上已经装好的 root 桥，按 channel.js 里的顺序
-// 自动探测。没有前端面板，只注册一个工具，并在 dsh-go 里显示工具结果卡片。
+// 自动探测。没有前端面板，只注册一个工具；工具行在 dsh-go 里默认收起，
+// 一轮结束后随其他工具调用一起折进「已完成」摘要，点开再看命令和输出。
 import { execRoot, ensureOwnToken, configuredBackends, backends } from './lib/channel.js'
 
 export const name = 'dsh-go-root-shell'
@@ -9,7 +10,6 @@ export const inject = ['tools']
 
 const DEFAULT_TIMEOUT_MS = 30_000
 const MAX_TIMEOUT_MS = 50_000
-const CARD_LIMIT = 7_600
 
 const ERROR_TEXT = {
   'no-bridge': '没有找到可用的 root 通道。请先刷入随附的 KernelSU 模块并重启，或安装 Ascend / dsh-root-bridge。',
@@ -36,53 +36,6 @@ function errorText(code) {
   return ERROR_TEXT[code] ?? `root 通道出错：${code}`
 }
 
-function exitLabel(value) {
-  if (value.exitCode === null || value.exitCode === undefined) return value.timedOut ? '超时' : '失败'
-  return `退出码 ${value.exitCode}`
-}
-
-function firstLine(text, max = 120) {
-  const line = String(text ?? '').split('\n', 1)[0] ?? ''
-  return line.length > max ? `${line.slice(0, max - 1)}…` : line
-}
-
-/** 让工具卡保持在 8 KiB 以内；超出时保留头尾，标明截断。 */
-function cardText(output) {
-  const text = String(output ?? '')
-  if (Buffer.byteLength(text, 'utf8') <= CARD_LIMIT) return text
-  const head = text.slice(0, Math.floor(CARD_LIMIT / 2) - 200)
-  const tail = text.slice(-Math.floor(CARD_LIMIT / 2) + 200)
-  return `${head}\n… 中间已省略 …\n${tail}`
-}
-
-function cardFor(args, value) {
-  const lines = []
-  if (value.output) lines.push(cardText(value.output))
-  else lines.push('（没有输出）')
-  const children = [
-    { type: 'text', text: firstLine(args.command), tone: 'muted' },
-    { type: 'text', text: lines[0] },
-    {
-      type: 'keyValue',
-      items: [
-        ['通道', value.backend || '无'],
-        ['耗时', `${value.durationMs ?? 0} ms`],
-      ],
-    },
-  ]
-  if (value.error) {
-    children.unshift({ type: 'callout', text: errorText(value.error), tone: 'bad' })
-  } else if (value.timedOut) {
-    children.unshift({ type: 'callout', text: '命令超时，已尝试结束进程。', tone: 'warn' })
-  }
-  const view = {
-    type: 'stack',
-    title: `Android root · ${exitLabel(value)}`,
-    children,
-  }
-  return view
-}
-
 function renderResult(_args, value) {
   const lines = []
   if (value.output) lines.push(value.output.replace(/\n$/, ''))
@@ -90,7 +43,7 @@ function renderResult(_args, value) {
   lines.push(`exit code: ${value.exitCode === null ? 'none' : value.exitCode}`)
   if (value.backend) lines.push(`channel: ${value.backend}`)
   if (value.timedOut) lines.push('timed out')
-  if (value.error) lines.push(`error: ${value.error}`)
+  if (value.error) lines.push(`error: ${errorText(value.error)}`)
   return [{ type: 'text', text: lines.join('\n') }]
 }
 
@@ -137,15 +90,6 @@ const TOOL = {
       required: ['output', 'exitCode', 'timedOut', 'error', 'backend', 'durationMs'],
     },
     render: renderResult,
-    presentationMeta: (args, value) => {
-      try {
-        const view = cardFor(args, value)
-        const text = JSON.stringify(view)
-        return Buffer.byteLength(text, 'utf8') < 8_000 ? { 'dsh-go/view': view } : {}
-      } catch {
-        return {}
-      }
-    },
   },
   timeoutMs: MAX_TIMEOUT_MS + 15_000,
   async execute(args, exec) {
