@@ -1,69 +1,73 @@
-# DSH Go 手机 Root 终端
+# DSH Go 手机 Root 终端 · v1.0.3
 
-让 [DSH Go](https://github.com/ccch1mneyyy/dsh-Go) 通过已有的本机 Root 桥执行 Android `sh` 命令。插件只注册 `android_root_shell` 工具，不会给手机获取 Root 权限，也没有独立面板。
+让 [DSH Go](https://github.com/ccch1mneyyy/dsh-Go) 通过手机已有的 Root 桥执行 Android `sh` 命令。插件向 AI 注册 `android_root_shell`，返回输出、退出码、耗时和实际通道。它不提供独立面板，也不负责获取 Root 权限。
 
-[稳定版说明](https://github.com/Xie-ZJY/dsh-go-root-shell/releases/tag/v1.0.2) · [下载插件 v1.0.2](https://github.com/Xie-ZJY/dsh-go-root-shell/releases/download/v1.0.2/dsh-go-root-shell-1.0.2.tgz) · [下载可选模块 v1.0.0](https://github.com/Xie-ZJY/dsh-go-root-shell/releases/download/v1.0.2/dsh-root-shell-v1.0.0.zip)
+**[下载插件 v1.0.3](https://github.com/Xie-ZJY/dsh-go-root-shell/releases/download/v1.0.3/dsh-go-root-shell-1.0.3.tgz)** · [中文更新公告](https://github.com/Xie-ZJY/dsh-go-root-shell/releases/tag/v1.0.3) · [更新记录](CHANGELOG.md) · [rsu 开发说明](docs/rsu.md)
 
-> **已知问题：** 部分 `rsu` 调用可能长时间没有结果。如果工具持续转圈，先停止提交新命令，核对手机端操作是否完成。不要重复发送同一条写入命令。开发版的进程隔离方案仍在验证中。
+## 我需要装哪个包？
 
-## rsu 客户端源码（MIT）
+| 手机当前状态 | 安装方式 |
+| --- | --- |
+| 已在使用 `rsu`、Ascend 或其他兼容桥 | **只更新 TGZ 插件**，不需要刷 ZIP |
+| 已有 KernelSU / Magisk，尚无可用桥 | 可先安装[可选模块 v1.0.0](https://github.com/Xie-ZJY/dsh-go-root-shell/releases/download/v1.0.3/dsh-root-shell-v1.0.0.zip)，重启手机，再安装插件 |
+| 没有 Root 权限 | 单独安装插件无法执行 Root 命令 |
 
-[客户端实现](lib/rsu.js) · [开发说明](docs/rsu.md) · [模拟桥测试](test/rsu.test.js) · [进程隔离测试](test/isolated.test.js)
-
-`main` 包含重写的 `rsu` 客户端，**不包含第三方 rsu 手机端服务**。仓库随附的 KernelSU / Magisk 模块是另一种通道。新版代码独立解析结束标记、限制输出缓存，并记录子进程退出阶段。上方 v1.0.2 安装包不包含此次重写。
+**插件、模块和 rsu 服务是三样东西。** TGZ 安装在 DSH 本机引擎里。ZIP 是本仓库提供的 `dsh-root-shell` 桥，与插件独立编号。第三方 `rsu` 服务不包含在这两个附件中。
 
 ## 安装与升级
 
-| 你的情况 | 需要做什么 |
-| --- | --- |
-| 已有可用的兼容桥 | 只安装或更新插件，不必刷 ZIP |
-| 已有 KernelSU / Magisk，但没有兼容桥 | 安装可选模块 ZIP，重启手机，再安装插件 |
-| 手机没有 Root 权限 | 此插件不能单独使用 |
+在 DSH Go 的插件管理中查看当前主机上的 `dsh-go-root-shell`。如果已经显示 **1.0.3、已启用**，不需要再装一份。市场版本滞后时，可以手动安装。
 
-插件包是 **TGZ**，给 DSH 安装；可选模块是 **ZIP**，给 Root 管理器安装。两者独立编号，版本不同是正常的。
-
-在 DSH Go 的插件市场搜索 `dsh-go-root-shell`，或在手机的 DSH Ubuntu 环境中手动安装。以下命令从已下载的 TGZ 所在目录运行，解压目录需要长期保留：
+在手机的 DSH Ubuntu 环境进入 TGZ 所在目录，运行：
 
 ```sh
-mkdir -p "$HOME/dsh-plugins/root-shell-1.0.2"
-tar -xzf dsh-go-root-shell-1.0.2.tgz -C "$HOME/dsh-plugins/root-shell-1.0.2"
-dsh plugin --profile web add "$HOME/dsh-plugins/root-shell-1.0.2/package"
+plugin_dir="$HOME/dsh-plugins/root-shell-1.0.3"
+mkdir -p "$plugin_dir" &&
+tar -xzf dsh-go-root-shell-1.0.3.tgz -C "$plugin_dir" &&
+dsh plugin --profile web add "$plugin_dir/package"
 ```
 
-保存正在进行的工作，重启 **DSH Go 本机引擎**。只更新插件时不需要重启手机。
+如果安装来源是本地目录链接，请保留那个目录。更新源码后，先保存正在进行的工作，再重启 **DSH Go 本机引擎** 以加载新代码。只更新插件不需要重启手机。
 
-## 第一次使用
+## 确认通道是否可用
 
-在对话中发送：
+向 AI 发送：
 
-> 请用 android_root_shell 只执行 `id -u`，告诉我输出、退出码和通道名称。
+> 请用 android_root_shell 只执行 `id -u`，告诉我输出、退出码和实际通道。
 
-输出第一行 `0` 表示 Android 进程以 Root 身份运行；`exit code: 0` 表示这条命令成功。`channel` 显示实际使用的桥。命令运行在 Android 侧，不继承 Ubuntu 的工作目录和环境变量。
-
-### 工具参数
+`输出 0` 表示 Android 进程的 UID 是 0；`exit code: 0` 表示命令成功。`channel` 才是实际使用的桥，不能仅凭插件显示“已启用”判断桥已连接。
 
 ```json
 {
   "command": "id -u",
+  "backend": "rsu",
   "timeoutMs": 5000
 }
 ```
 
 | 参数 | 说明 |
 | --- | --- |
-| `command` | 必填。Android sh 命令，最多 32,000 个 UTF-8 字节，不允许空命令或 NUL |
-| `timeoutMs` | 可选。默认 30,000 毫秒，范围 1,000–50,000。通道初始化和回包可能需要额外时间 |
-| `backend` | 可选。省略时自动选择；填入下表的名称时只用指定通道 |
+| `command` | 必填。Android `sh` 命令，不是 Ubuntu Bash；最多 32,000 个 UTF-8 字节，不能包含 NUL |
+| `backend` | 可选。指定后只使用该桥；省略时按下表顺序选择 |
+| `timeoutMs` | 可选。默认 30,000 毫秒，范围 1,000–50,000。另有启动与收尾预算 |
 
-结构化结果包括 `output`、`exitCode`、`timedOut`、`error`、`backend` 和 `durationMs`。输出过长会截断。`exitCode: null` 表示没有可靠的退出码，不等于命令失败或未执行。
+结构化结果包含 `output`、`exitCode`、`timedOut`、`error`、`backend`、`durationMs`。`exitCode: null` 表示没有拿到可靠的退出码。
 
-## 通道选择
+## v1.0.3 改了什么
 
-按表格顺序尝试已配置的通道。只有在确认请求尚未发出时（如连接被拒绝）才会自动尝试下一项。认证失败、超时、取消或发送后断线均不会自动重发。
+- **重写 rsu 客户端。** 收到完整结束行即返回，不要求对端先断开；分段处理 UTF-8 和多位退出码，长输出保留首尾约 64 KiB。
+- **隔离通道操作。** 配置读取、连接和解析移到子进程。每个插件实例最多同时运行 4 个子进程；退出时归还名额，避免多次使用后一直报 `busy`。
+- **区分返回与回收。** 本地诊断分别记录父进程、子进程的心跳与阶段。`complete` 表示收到结果，`released` 表示已归还并发名额。
 
-| `backend` | 默认连接位置 |
+`rsu` 建连最多等待 1.5 秒。父进程从调度开始按 `timeoutMs + 3000` 毫秒停止等待。计时器依赖引擎正常调度，不能保证系统停顿时准点返回。
+
+**验证边界：** Android 17 真机通过 Root 身份、中文分包、非零退出码、超时及超时后恢复测试。此前出现过多个会话同时无响应的情况，原始目录查询组合尚未复测，不能确认该问题已经消失。
+
+## 支持的通道
+
+| `backend` | 默认位置 |
 | --- | --- |
-| `dsh-root-shell` | TCP `127.0.0.1:47220`，本仓库提供的可选模块 |
+| `dsh-root-shell` | TCP `127.0.0.1:47220`，本仓库可选模块 |
 | `ascend` | TCP `127.0.0.1:47777` |
 | `dsh-root-bridge` | TCP `127.0.0.1:47913` |
 | `rsu` | TCP `127.0.0.1:47219` |
@@ -71,34 +75,31 @@ dsh plugin --profile web add "$HOME/dsh-plugins/root-shell-1.0.2/package"
 | `dsh-go-root-ui` | HTTP `127.0.0.1:7000` |
 | `rootchan` | 本地文件信箱 `/dev/shm/rootq` |
 
-只使用可信的桥。不要在聊天、日志或公开 Issue 中粘贴令牌、完整命令输出或设备标识。自定义 RC 桥发送退出码后应关闭连接写端，客户端以响应结束为准。
+只有确认请求尚未发出时才自动尝试下一通道。认证失败、超时、取消或发送后断线不会自动重发。
 
-## 故障排查
+## 出现问题时
 
-| 现象 | 建议 |
+| 现象 | 下一步 |
 | --- | --- |
-| 找不到工具 | 核对安装的是当前本机引擎的 `web` 配置，并重启引擎加载插件 |
-| `no-bridge` / `ECONNREFUSED` | 检查桥是否已安装、启用和监听。指定了 `backend` 时不会尝试其他桥 |
-| `auth-failed` | 核对插件和桥的配对配置，不要把令牌发给 AI |
-| `timeout` / `cancelled` / `outcome-unknown` | 先核对手机端结果。停止等待不代表 Android 进程已经停止 |
-| 长时间转圈或引擎重启 | 记录发生时间、通道、超时参数和实际等待时长，在 DSH Go 设置 → 诊断中导出诊断包。分享前先脱敏 |
+| 找不到工具 | 核对当前主机、`web` 配置与启用状态，确认引擎已加载新代码 |
+| `no-bridge`、`no-token` 或 `ECONNREFUSED` | 检查对应桥是否已安装、配对并启动；不要把令牌发给 AI |
+| `busy` | 等正在运行的调用结束，检查是否出现 `released` |
+| `timeout`、`cancelled` 或 `outcome-unknown` | **先核对手机端结果。** 停止等待不等于操作已经撤销，不要直接重复执行写入命令 |
+| 多个会话同时卡住 | 停止发新命令，记下时间、通道和是否手动重启；保留诊断后再做其他测试 |
 
-## 版本与测试
+开发诊断默认写入 `$DSH_HOME/root-shell/diagnostics/`，只记录阶段和时间，按槽位覆盖。引擎启动前设置 `DSH_ROOT_SHELL_DIAGNOSTICS=0` 可关闭。对外分享前请自行检查诊断包，去掉设备标识、令牌和私人内容。
 
-- **开发版（未发布）**：通道配置读取、连接和回包解析移入子进程。引擎侧从调度开始计时，预算为 `timeoutMs + 3000` 毫秒；同一插件实例最多并发 4 个子进程。这个预算依赖引擎自身正常调度，不是系统级保证。真机长等待问题尚未确认解决。
-- **[v1.0.2](https://github.com/Xie-ZJY/dsh-go-root-shell/releases/tag/v1.0.2)**：修复 UTF-8 跨包乱码和多位退出码误判，避免断线后重复发送命令。
+## 开发与测试
 
-在 Linux 上开发需要 Node.js 22.19 或更新版本。阻塞测试使用 `mkfifo`，打包可选模块需要 Python 3。
+[rsu 客户端](lib/rsu.js) · [隔离运行器](lib/isolated.js) · [模拟桥测试](test/rsu.test.js) · [故障反馈](https://github.com/Xie-ZJY/dsh-go-root-shell/issues)
+
+Linux、Node.js 22.19 或更新版本；阻塞测试需要 `mkfifo`，可选模块打包需要 Python 3。
 
 ```sh
-npm test                    # 模拟桥、分包、取消、超时及文件阻塞
-node .github/verify.mjs     # 清单、文件结构及凭据模式检查
-npm pack --dry-run          # 核对插件分发内容
-npm run pack:module         # 生成可选模块 ZIP
+npm test
+node .github/verify.mjs
+npm pack --dry-run
+npm run pack:module
 ```
 
-模拟测试不等于 Android 真机验证。提交问题时请注明是否可以在不执行实际 Root 命令的情况下复现。
-
-## 许可
-
-[MIT](LICENSE)
+模拟测试不需要真实 Root 桥。插件只应连接可信服务。代码采用 [MIT 许可证](LICENSE)。
