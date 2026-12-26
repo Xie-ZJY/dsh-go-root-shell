@@ -44,6 +44,8 @@ function resetEnv() {
   process.env.DSH_HOME = dir
   process.env.HOME = dir
   process.env.DSH_RSU_TOKEN_FILE = join(dir, 'no-rsu.token')
+  process.env.DSH_ROOTUI_TOKEN = join(dir, 'no-ui.token')
+  process.env.DSH_ROOTCHAN_DIR = join(dir, 'no-mailbox')
   mkdirSync(join(dir, 'root-shell'), { recursive: true })
   writeFileSync(join(dir, 'root-shell', 'token'), 'own-token\n')
   return dir

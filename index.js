@@ -3,7 +3,8 @@
 // 插件自己不提权：它连接手机上已经装好的 root 桥，按 channel.js 里的顺序
 // 自动探测。没有前端面板，只注册一个工具；工具行在 dsh-go 里默认收起，
 // 一轮结束后随其他工具调用一起折进「已完成」摘要，点开再看命令和输出。
-import { MAX_TIMEOUT_MS, execRoot, ensureOwnToken, configuredBackends, backends } from './lib/channel.js'
+import { MAX_TIMEOUT_MS, configuredBackends, backends } from './lib/channel.js'
+import { runIsolated } from './lib/isolated.js'
 
 export const name = 'dsh-go-root-shell'
 export const inject = ['tools']
@@ -16,8 +17,10 @@ const ERROR_TEXT = {
   'invalid-port': '通道端口配置无效，应为 1–65535 的整数。',
   'invalid-command': '命令里有 NUL 字符。',
   'command-too-long': '命令超过 32 KB。',
-  timeout: '命令超时，已尝试结束进程。',
-  cancelled: '命令已取消。',
+  timeout: '等待通道超时，无法确认手机端命令是否结束，请先核对结果。',
+  cancelled: '已停止等待，手机端命令可能仍在运行。',
+  'runner-failed': '通道子进程异常退出，未自动重试。',
+  busy: '通道繁忙，未自动重试。',
   'outcome-unknown': '连接中断或回包不完整，命令可能已执行。未自动重试，请先核对结果。',
   'bridge-offline': 'root 桥没有在运行，检查模块是否启用并重启手机。',
   ECONNREFUSED: 'root 桥没有监听。检查模块是否启用，或重启手机。',
@@ -48,7 +51,7 @@ const TOOL = {
     '在手机的 Android 侧以 root 身份执行一条 sh 命令（不是 Ubuntu 的 bash）。'
     + '自动使用已安装的 root 桥：随附的 dsh-root-shell 模块、Ascend、dsh-root-bridge、rsu 等；'
     + '不需要 Shizuku，也不走 App 的 android_shell。'
-    + '返回合并后的输出和退出码；命令由 Android 侧 timeout 包装，超时会结束进程。'
+    + '返回合并后的输出和退出码；等待超时不代表手机端命令已停止。'
     + '输出超过 64 KB 时截断。适合文件、系统、dumpsys、logcat 等；部分 ROM 上 pm/am/settings 可能被限制。',
   parameters: {
     type: 'object',
@@ -94,7 +97,7 @@ const TOOL = {
       return { output: '', exitCode: null, timedOut: false, error: 'invalid-backend', backend: null, durationMs: 0 }
     }
     const started = Date.now()
-    const result = await execRoot(args.command, {
+    const result = await runIsolated(args.command, {
       timeoutMs: args.timeoutMs,
       signal: exec?.signal,
       backend: args.backend,
@@ -118,8 +121,6 @@ const TOOL = {
 }
 
 export function apply(ctx) {
-  // 给随附模块准备 token。模块只监听 127.0.0.1，并校验这个 token。
-  ensureOwnToken()
   ctx.tools.register(TOOL)
 }
 
