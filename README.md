@@ -4,7 +4,7 @@
 
 **[下载插件 v1.0.3](https://github.com/Xie-ZJY/dsh-go-root-shell/releases/download/v1.0.3/dsh-go-root-shell-1.0.3.tgz)** · [中文更新公告](https://github.com/Xie-ZJY/dsh-go-root-shell/releases/tag/v1.0.3) · [更新记录](CHANGELOG.md) · [rsu 开发说明](docs/rsu.md)
 
-## 我需要装哪个包？
+## 安装包
 
 | 手机当前状态 | 安装方式 |
 | --- | --- |
@@ -16,7 +16,7 @@
 
 ## 安装与升级
 
-在 DSH Go 的插件管理中查看当前主机上的 `dsh-go-root-shell`。如果已经显示 **1.0.3、已启用**，不需要再装一份。市场版本滞后时，可以手动安装。
+在 DSH Go 插件市场搜索 `dsh-go-root-shell`，选择安装或更新。也可以从 [GitHub Releases](https://github.com/Xie-ZJY/dsh-go-root-shell/releases/tag/v1.0.3) 下载 TGZ 手动安装。
 
 在手机的 DSH Ubuntu 环境进入 TGZ 所在目录，运行：
 
@@ -27,7 +27,7 @@ tar -xzf dsh-go-root-shell-1.0.3.tgz -C "$plugin_dir" &&
 dsh plugin --profile web add "$plugin_dir/package"
 ```
 
-如果安装来源是本地目录链接，请保留那个目录。更新源码后，先保存正在进行的工作，再重启 **DSH Go 本机引擎** 以加载新代码。只更新插件不需要重启手机。
+从本地目录安装时，请保留解压目录。更新插件后，保存正在进行的工作并重启 DSH Go 本机引擎，使新版代码生效。只更新插件不需要重启手机。
 
 ## 确认通道是否可用
 
@@ -35,7 +35,7 @@ dsh plugin --profile web add "$plugin_dir/package"
 
 > 请用 android_root_shell 只执行 `id -u`，告诉我输出、退出码和实际通道。
 
-`输出 0` 表示 Android 进程的 UID 是 0；`exit code: 0` 表示命令成功。`channel` 才是实际使用的桥，不能仅凭插件显示“已启用”判断桥已连接。
+预期输出为 `0`（Root 用户），退出码为 `0`（命令成功）。`channel` 显示实际使用的桥。
 
 ```json
 {
