@@ -3,32 +3,26 @@
 // 插件自己不提权：它连接手机上已经装好的 root 桥，按 channel.js 里的顺序
 // 自动探测。没有前端面板，只注册一个工具；工具行在 dsh-go 里默认收起，
 // 一轮结束后随其他工具调用一起折进「已完成」摘要，点开再看命令和输出。
-import { execRoot, ensureOwnToken, configuredBackends, backends } from './lib/channel.js'
+import { MAX_TIMEOUT_MS, execRoot, ensureOwnToken, configuredBackends, backends } from './lib/channel.js'
 
 export const name = 'dsh-go-root-shell'
 export const inject = ['tools']
-
-const DEFAULT_TIMEOUT_MS = 30_000
-const MAX_TIMEOUT_MS = 50_000
 
 const ERROR_TEXT = {
   'no-bridge': '没有找到可用的 root 通道。请先刷入随附的 KernelSU 模块并重启，或安装 Ascend / dsh-root-bridge。',
   'no-token': 'root 通道的 token 文件读不到，重新安装 root 模块或插件。',
   'auth-failed': 'root 通道拒绝了 token，重新安装 root 模块或插件。',
   'empty-command': '命令是空的。',
+  'invalid-port': '通道端口配置无效，应为 1–65535 的整数。',
   'invalid-command': '命令里有 NUL 字符。',
   'command-too-long': '命令超过 32 KB。',
   timeout: '命令超时，已尝试结束进程。',
   cancelled: '命令已取消。',
+  'outcome-unknown': '连接中断或回包不完整，命令可能已执行。未自动重试，请先核对结果。',
   'bridge-offline': 'root 桥没有在运行，检查模块是否启用并重启手机。',
   ECONNREFUSED: 'root 桥没有监听。检查模块是否启用，或重启手机。',
   ENETUNREACH: '连不上 root 桥。',
   'write-failed': '写不进 root 通道的请求目录。',
-}
-
-function clampTimeout(value) {
-  if (typeof value !== 'number' || !Number.isFinite(value)) return DEFAULT_TIMEOUT_MS
-  return Math.min(MAX_TIMEOUT_MS, Math.max(1_000, Math.round(value)))
 }
 
 function errorText(code) {
@@ -101,7 +95,7 @@ const TOOL = {
     }
     const started = Date.now()
     const result = await execRoot(args.command, {
-      timeoutMs: clampTimeout(args.timeoutMs),
+      timeoutMs: args.timeoutMs,
       signal: exec?.signal,
       backend: args.backend,
     })
