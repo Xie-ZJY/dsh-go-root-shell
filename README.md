@@ -3,6 +3,24 @@
 给 [DSH Go](https://github.com/ccch1mneyyy/dsh-Go) 的 AI 一个执行 Android `sh` 的 root 工具。
 插件只注册一个工具 `android_root_shell`，没有胶囊、面板或设置页。
 
+## v1.0.2 更新说明
+
+[发布公告](https://github.com/Xie-ZJY/dsh-go-root-shell/releases/tag/v1.0.2) · [下载插件 v1.0.2（TGZ）](https://github.com/Xie-ZJY/dsh-go-root-shell/releases/download/v1.0.2/dsh-go-root-shell-1.0.2.tgz) · [下载可选模块 v1.0.0（ZIP）](https://github.com/Xie-ZJY/dsh-go-root-shell/releases/download/v1.0.2/dsh-root-shell-v1.0.0.zip)
+
+**已有可用的 root 桥？只更新插件即可，不用重刷模块或重启手机。** 插件和模块分别编号，ZIP 仍是 v1.0.0，并非下载错了版本。
+
+- **避免重复执行**：请求发出后断线，不再换通道重发。看到“命令可能已执行”时，先核对操作结果。
+- **修复中文乱码和退出码误判**：TCP 分包不会再拆坏中文字符，也不会把 `124` 的首位 `1` 当作完整退出码。
+- **改进错误提示**：无效 TCP 端口会直接报错；HTTP 请求不再自动跟随重定向。
+
+### 从旧版升级
+
+1. 更新当前主机的插件。手动安装时，解压上方 TGZ，用其中的 `package/` 目录作为下方安装命令的参数。不要把 TGZ 当作刷机包。
+2. 保存正在进行的工作，重启 DSH Go 本机引擎，让已加载的旧代码退出。
+3. 让 AI 通过 `android_root_shell` 执行只读检查 `id -u; printf '中文正常\n'`。预期输出为 `0` 和 `中文正常`，退出码为 `0`。查看 `channel` 确认实际使用的桥。
+
+Android 17 真机复测：重启引擎后，`rsu` 通道能正确显示分段发送的“中”，并返回指定退出码 `17`。这次测试未覆盖全部通道。
+
 ## 它做什么
 
 AI 需要时调用：
@@ -16,7 +34,7 @@ android_root_shell({ command: "id" })
 
 ## 安装
 
-两步，装完就能用：
+已有兼容桥可跳过第 1 步。
 
 1. **root 桥**：刷入随附的 KernelSU / Magisk 模块（`module/`，或从 Releases 下载 zip），重启手机。
    模块在 Android 侧监听 `127.0.0.1:47220`，token 在 App 私有目录
